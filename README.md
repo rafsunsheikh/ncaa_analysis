@@ -11,7 +11,9 @@
   <p align="center">
     LDA topic modelling of about 150,000 US newspaper articles on NCAA college sport, published from 2002 to 2025.
     <br /><br />
-    <a href="#getting-started"><strong>Get started »</strong></a>
+    <a href="https://rafsunsheikh.github.io/ncaa_analysis/"><strong>Project page »</strong></a>
+    &middot;
+    <a href="#getting-started"><strong>Get started</strong></a>
     <br /><br />
     <a href="#methodology">Methodology</a>
     &middot;
@@ -39,8 +41,10 @@
     </li>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#results">Results</a></li>
+    <li><a href="#limits">Limits</a></li>
     <li><a href="#methodology">Methodology</a></li>
     <li><a href="#contributors">Contributors</a></li>
+    <li><a href="#credits">Credits</a></li>
     <li><a href="#citation">Citation</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -48,6 +52,8 @@
 </details>
 
 ## About The Project
+
+Project page: https://rafsunsheikh.github.io/ncaa_analysis/ (the 25 topics, articles per year and coherence scores, with no article text).
 
 This repository holds the notebooks for a topic modelling study of US newspaper coverage of NCAA college sport. It takes a large export of newspaper articles, cleans and normalises the text, and then trains Latent Dirichlet Allocation (LDA) topic models with different numbers of topics (from 10 to 50) to find the main themes in the coverage.
 
@@ -99,6 +105,8 @@ notebook_scripts/
 ├── 4_data_postprocessing/                 # fixes document numbers in the exported lists
 ├── 5_semantic_coherence_and_exclusivity/  # coherence and exclusivity of each topic per year (10 to 35)
 └── 6_other_dev_scripts/                   # other development LDA notebooks
+tests/                                     # tests for the text normalizer script
+docs/                                      # the project page (static HTML, served by GitHub Pages)
 CITATION.cff                               # how to cite this work
 CONTRIBUTING.md                            # who did what
 LICENSE                                    # Apache License 2.0
@@ -130,6 +138,19 @@ The notebooks were written for and run on Google Colab. They read and write file
    ```
 3. The notebooks download the NLTK data they need (for example `stopwords`, `punkt` and `wordnet`) with `nltk.download(...)` when they run.
 
+### Run the tests
+
+The text normalizer (`notebook_scripts/1_data_preprocessing/3_text_normalizer.py`) has tests that use short made-up strings, so they need no newspaper data.
+
+```sh
+pip install pandas pytest
+python -m pytest tests
+```
+
+On Python 3.13 with pandas 3.1.2 all 6 tests pass.
+
+> **macOS note:** Gensim's `c_v` coherence starts worker processes. If you move notebook code into a plain `.py` script on macOS, put the code under `if __name__ == "__main__":`, or the script stops with a multiprocessing error.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Usage
@@ -160,6 +181,18 @@ The training notebooks save one LDA model per topic count. Where the notebook ou
 | 50 | 0.542 |
 
 The 15 and 20 topic notebooks did not keep a coherence score in their saved output. All models use the same settings: `random_state=100`, `chunksize=1000`, `passes=25` and `iterations=50`.
+
+The [project page](https://rafsunsheikh.github.io/ncaa_analysis/) lists all 25 topics of the 25-topic model with their top words and how many articles each one leads (149,649 in total), plus the number of articles per year.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Limits
+
+* **The data is not included.** The articles come from a licensed ProQuest newspaper export, so the notebooks cannot be rerun from this repository alone.
+* **Yearly exclusivity does not change by year.** In stage 5 the exclusivity score is computed from `get_topics()` of the whole model, not from that year's articles, so every year gets the same value for a topic. The yearly coherence scores do change by year.
+* **Stage 5 uses a different model.** The top words of the 25-topic model loaded in stage 5 differ from those printed by the 25-topic training notebook, so the yearly scores in stage 5 belong to an earlier model.
+* **Stage 5 reads token lists with `eval()`.** `ast.literal_eval()` would be the safer choice for strings read back from Excel.
+* **Some outputs are partial.** `print_topics()` shows only 20 topics by default, so the 25-topic notebooks printed 20 of 25 topics in some cells. The 15 and 20 topic notebooks kept no coherence score.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -505,6 +538,8 @@ replacements = {
     }
 ```
 
+The replacements run longest pattern first. The short pattern `"â€"` is the start of all the others, so running it first would turn a broken dash into a quote mark.
+
 **Applied common normalization rules**
 
 ```text
@@ -512,7 +547,7 @@ replacements = {
         r";\s*.*$": "",        # remove trailing semicolon segments
         r",\s*.*$": "",        # remove trailing comma segments
         r"\s*\(.*\)": "",      # remove parentheses content
-        r"^the\s+": "",        # drop leading "the "
+        r"(?i)^the\s+": "",   # drop leading "the " in any case
         r"\s+": " ",           # collapse whitespace
     }
 ```
@@ -1083,6 +1118,14 @@ Document_No	Dominant_Topic	Topic_Perc_Contrib	Keywords	Text
 * **MD Rafsun Sheikh**: data preparation for analysis and notebook development
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Credits
+
+* Newspaper data: a ProQuest newspaper export collected by Alexandra Gibson. It is licensed and is not part of this repository.
+* [Gensim](https://radimrehurek.com/gensim/) (LGPL 2.1), [NLTK](https://www.nltk.org/) (Apache 2.0), [pandas](https://pandas.pydata.org/) and [NumPy](https://numpy.org/) (BSD 3), [pyLDAvis](https://github.com/bmabey/pyLDAvis) (BSD 3) and [WordCloud](https://github.com/amueller/word_cloud) (MIT).
+* The project page uses the [Literata](https://github.com/googlefonts/literata) typeface (SIL Open Font License 1.1), stored in `docs/assets` with its licence.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

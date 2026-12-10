@@ -81,8 +81,10 @@ def basic_text_cleaning(text: str) -> str:
         "\x96": "-",
         "\x97": "—",
     }
-    for old, new in replacements.items():
-        text = text.replace(old, new)
+    # Replace longer patterns first. "â€" is the start of every other
+    # pattern, so replacing it first turned a broken en dash into a quote.
+    for old in sorted(replacements, key=len, reverse=True):
+        text = text.replace(old, replacements[old])
 
     # Remove non-ASCII and normalize spaces
     text = re.sub(r"[^\x00-\x7F]+", " ", text)
@@ -104,7 +106,7 @@ def normalize_publication_names(df: pd.DataFrame) -> pd.DataFrame:
         r";\s*.*$": "",        # remove trailing semicolon segments
         r",\s*.*$": "",        # remove trailing comma segments
         r"\s*\(.*\)": "",      # remove parentheses content
-        r"^the\s+": "",        # drop leading "the "
+        r"(?i)^the\s+": "",    # drop leading "the " (any case, so "The Washington Post" too)
         r"\s+": " ",           # collapse whitespace
     }
     for pattern, replacement in normalization_rules.items():
